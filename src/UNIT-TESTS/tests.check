@@ -1,0 +1,145 @@
+// checkmk clean_mode=1 tests.check > tests.c
+
+#include "../s21_matrix.h"
+
+#test test1
+matrix_t A;
+s21_create_matrix(2, 3, &A);
+s21_remove_matrix (&A);
+matrix_t B;
+ck_assert_int_eq (INCORRECT_MATRIX, s21_create_matrix(-3, 4, &B));
+s21_remove_matrix(&B);
+
+#test test2
+matrix_t A, B, C;
+s21_create_matrix (2, 2, &A);
+ck_assert_int_eq( OK, s21_create_matrix(1, 1, &B));
+ck_assert_int_eq (FAILURE, s21_eq_matrix(&A, &B));
+ck_assert_int_eq (CALCULATION_ERROR, s21_mult_matrix(&A, &B, &C));
+ck_assert_int_eq (CALCULATION_ERROR, s21_sub_matrix(&A, &B, &C));
+ck_assert_int_eq (CALCULATION_ERROR, s21_sum_matrix(&A, &B, &C));
+matrix_t D; double dd = 3.123;
+A.matrix[0][0] = -2.34;
+A.matrix[0][1] = 3.74;
+A.matrix[1][0] = -3.44;
+A.matrix[1][1] = 6.24;
+ck_assert_int_eq(OK, s21_mult_number(&A, dd, &D));
+s21_remove_matrix(&A);
+s21_remove_matrix(&B);
+// s21_remove_matrix(&C);
+s21_remove_matrix(&D);
+
+#test test3
+matrix_t A,B,C;
+s21_create_matrix(2,2,&A);
+A.matrix[0][0] = -2.34;
+A.matrix[0][1] = 3.74;
+A.matrix[1][0] = -3.44;
+A.matrix[1][1] = 6.24;
+s21_create_matrix(2,2,&B);
+B.matrix[0][0] = -2.408;
+B.matrix[0][1] = 43.74;
+B.matrix[1][0] = -16.94;
+B.matrix[1][1] = 2.04;
+ck_assert_int_eq(FAILURE, s21_eq_matrix(&A, &B));
+ck_assert_int_eq(OK, s21_mult_matrix(&A, &B, &C));
+s21_remove_matrix(&C);
+ck_assert_int_eq(OK, s21_sub_matrix(&A, &B, &C));
+s21_remove_matrix(&C);
+ck_assert_int_eq(OK, s21_sum_matrix(&A, &B, &C));
+s21_remove_matrix(&C);
+s21_remove_matrix(&A);
+s21_remove_matrix(&B);
+
+#test test4
+matrix_t A, B;
+s21_create_matrix(3,3,&A);
+A.matrix[0][0] = -2.34;
+A.matrix[0][1] = 3.74;
+A.matrix[0][2] = 0.31;
+A.matrix[1][0] = -3.44;
+A.matrix[1][1] = 6.24;
+A.matrix[1][2] = 6.24;
+A.matrix[2][0] = -1.41;
+A.matrix[2][1] = 3.07;
+A.matrix[2][2] = 9.11;
+ck_assert_int_eq(OK, s21_transpose(&A, &B));
+for (int i = 0; i < 3; ++i) {
+    for (int j = 0; j < 3; ++j)
+        ck_assert_float_eq(A.matrix[i][j], B.matrix[j][i]);
+}
+s21_remove_matrix(&A);
+s21_remove_matrix(&B);
+
+#test test5
+matrix_t A, B;
+s21_create_matrix(3,3,&A);
+A.matrix[0][0] = 2;
+A.matrix[0][1] = 5;
+A.matrix[0][2] = 7;
+A.matrix[1][0] = 6;
+A.matrix[1][1] = 3;
+A.matrix[1][2] = 4;
+A.matrix[2][0] = 5;
+A.matrix[2][1] = -2;
+A.matrix[2][2] = -3;
+double s;
+ck_assert_int_eq(OK, s21_determinant(&A, &s));
+ck_assert_float_eq(-1, s);
+ck_assert_int_eq(OK, s21_inverse_matrix(&A, &B));
+ck_assert_float_eq(B.matrix[0][0], 1);
+ck_assert_float_eq(B.matrix[0][1], -1);
+ck_assert_float_eq(B.matrix[0][2], 1);
+ck_assert_float_eq(B.matrix[1][0], -38);
+ck_assert_float_eq(B.matrix[1][1], 41);
+ck_assert_float_eq(B.matrix[1][2], -34);
+ck_assert_float_eq(B.matrix[2][0], 27);
+ck_assert_float_eq(B.matrix[2][1], -29);
+ck_assert_float_eq(B.matrix[2][2], 24);
+s21_remove_matrix(&A);
+s21_remove_matrix(&B);
+
+#test test6
+matrix_t A;
+s21_create_matrix(3, 3, &A);
+A.rows = -2;
+double r;
+ck_assert_int_eq(0, s21_is_validate(&A));
+ck_assert_int_eq(INCORRECT_MATRIX, s21_determinant(&A, &r));
+A.rows = 4;
+ck_assert_int_eq(CALCULATION_ERROR, s21_determinant(&A, &r));
+
+s21_remove_matrix(&A);
+ck_assert_int_eq(0, s21_is_validate(&A));
+matrix_t B;
+ck_assert_int_eq(INCORRECT_MATRIX, s21_calc_complements(&A, &B));
+s21_remove_matrix(&B);
+
+#test test7
+matrix_t A;
+s21_create_matrix(3, 3, &A);
+A.matrix[0][0] = 2;
+A.matrix[0][1] = 5;
+A.matrix[0][2] = 7;
+A.matrix[1][0] = 6;
+A.matrix[1][1] = 3;
+A.matrix[1][2] = 4;
+A.matrix[2][0] = 5;
+A.matrix[2][1] = -2;
+A.matrix[2][2] = -3;
+
+matrix_t B;
+s21_inverse_matrix(&A, &B);
+
+ck_assert_float_eq(B.matrix[0][0], 1);
+ck_assert_float_eq(B.matrix[0][1], -1);
+ck_assert_float_eq(B.matrix[0][2], 1);
+ck_assert_float_eq(B.matrix[1][0], -38);
+ck_assert_float_eq(B.matrix[1][1], 41);
+ck_assert_float_eq(B.matrix[1][2], -34);
+ck_assert_float_eq(B.matrix[2][0], 27);
+ck_assert_float_eq(B.matrix[2][1], -29);
+ck_assert_float_eq(B.matrix[2][2], 24);
+s21_remove_matrix(&A);
+s21_remove_matrix(&B);
+
